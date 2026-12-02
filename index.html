@@ -136,6 +136,10 @@ footer{padding:10px 20px 32px;color:var(--mute);font-size:11px;text-align:center
 .lc .who b{font-weight:700}
 .st.paid{color:var(--mute);background:var(--soft)}
 @media(max-width:900px){.ln{grid-template-columns:1fr}}
+.avail{grid-column:1;margin-top:12px;padding:10px 14px;border:1px solid rgba(255,255,255,.22);border-radius:12px;background:rgba(255,255,255,.08);max-width:420px}
+.avail small{display:block;color:rgba(255,250,246,.72);font-size:12px;font-weight:600}
+.avail b{display:block;font-size:26px;font-weight:700;line-height:1.25;font-variant-numeric:tabular-nums}
+.avail span{color:rgba(255,250,246,.72);font-size:12px}
 </style>
 </head>
 <body>
@@ -148,6 +152,7 @@ footer{padding:10px 20px 32px;color:var(--mute);font-size:11px;text-align:center
 <div class="lbl" id="lbl">ડેટા લોડ થઈ રહ્યો છે…</div>
 <div class="big" id="fund">–</div>
 <div class="delta" id="delta"></div>
+<div class="avail" id="avail" hidden></div>
 <svg class="chart" id="growth" viewBox="0 0 360 140" role="img" aria-label="મંડળની કુલ રકમનો વિકાસ"></svg>
 </div></header>
 <nav class="nav" aria-label="પાના"><a href="#top" aria-current="page">હિસાબ</a><a class="alt" href="#collect">આ મહિને જમા</a><a class="alt" href="#loans">લોન</a></nav>
@@ -224,7 +229,7 @@ function draw(){
  const R=fl().map(i=>P[i]),sm=j=>R.reduce((a,x)=>a+x[j],0),b0=before(fl()[0]);
  $('rh').textContent=(YF?YF+' વર્ષનો સારાંશ':'શરૂઆતથી અત્યાર સુધીનો સારાંશ')+' · '+R.length+' મહિના';
  $('rk').innerHTML=[['કુલ હપ્તા',inr(sm(2)),'નિયમિત હપ્તા'],['કુલ વ્યાજ',inr(sm(4)),'દર મહિને સરેરાશ '+inr(sm(4)/R.length)],['નવા એકાઉન્ટ',inr(sm(3)),'એક વખતની રકમ'],['રકમમાં વધારો',inr(R[R.length-1][7]-b0),inr(b0)+' → '+inr(R[R.length-1][7])]].map(x=>`<div class="kpi"><span>${x[0]}</span><b>${x[1]}</b><small>${x[2]}</small></div>`).join('');
- growth();ledger();bars();members()}
+ growth();ledger();bars();members();availDraw()}
 function growth(){const s=$('growth'),I=fl(),W=360,H=140,l=16,r=16,t=26,b=22,v=[before(I[0]),...I.map(i=>P[i][7])],n=v.length-1,mn=Math.min(...v)*.95,mx=Math.max(...v);
  const X=i=>l+i*(W-l-r)/n,Y=x=>t+(1-(x-mn)/(mx-mn||1))*(H-t-b),pts=v.map((x,i)=>X(i)+','+Y(x)).join(' ');
  let h=`<polygon points="${X(0)},${H-b} ${pts} ${X(n)},${H-b}" fill="#EDB94E" fill-opacity=".18"/><polyline points="${pts}" fill="none" stroke="#EDB94E" stroke-width="2.5" stroke-linejoin="round"/>`;
@@ -330,7 +335,11 @@ async function loansLoad(){
 function ldemo(){const nm=MB.filter(x=>x[0]*100+x[1]==Math.max(...MB.map(z=>z[0]*100+z[1]))).map(x=>nrm(x[3])),d=(a,b,c)=>new Date(a,b,c);
  return[{id:'L-001',b:nm[3],g:nm[7],amt:50000,date:d(2026,9,5),st:'સક્રિય',rep:0,out:50000,closed:null},{id:'L-002',b:nm[8],g:nm[2],amt:50000,date:d(2026,10,12),st:'સક્રિય',rep:20000,out:30000,closed:null},
  {id:'L-003',b:nm[8],g:nm[12],amt:50000,date:d(2026,10,12),st:'સક્રિય',rep:0,out:50000,closed:null},{id:'L-004',b:nm[15],g:nm[4],amt:50000,date:d(2026,5,1),st:'પરત',rep:50000,out:0,closed:d(2026,8,3)}]}
-function ldraw(){
+function availDraw(){const a=$('avail');if(!a)return;const p=P[sel];
+ if(LSTATE!='ok'||!p||sel!=P.length-1){a.hidden=true;return}
+ const out=LN.filter(l=>l.st=='સક્રિય').reduce((s,l)=>s+l.out,0),bal=p[7]-out;
+ a.hidden=false;a.innerHTML=`<small>હાથ પરનું બૅલેન્સ (લોન આપ્યા પછી)</small><b>${inr(bal)}</b><span>કુલ ${inr(p[7])} − ચાલુ લોન ${inr(out)}</span>`}
+function ldraw(){availDraw();
  const body=$('lbody');
  if(LSTATE!='ok'){$('linfo').textContent='';body.innerHTML=`<div class="cmsg">${LSTATE=='err'?'લોનનો ડેટા અત્યારે મળ્યો નથી. થોડી વારમાં ફરી પ્રયત્ન કરો.':'લોન પેજ ચાલુ કરવા માટે લોન ફોર્મ જોડવાનું બાકી છે. (નમૂનો જોવા સરનામાના અંતે <b>?demo</b> ઉમેરો.)'}</div>`;return}
  const A=LN.filter(l=>l.st=='સક્રિય'),Pd=LN.filter(l=>l.st=='પરત'),out=A.reduce((s,l)=>s+l.out,0),mi=out*LOAN_RATE,lent=LN.reduce((s,l)=>s+l.amt,0);
