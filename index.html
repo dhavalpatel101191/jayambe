@@ -353,7 +353,7 @@ function ldraw(){availDraw();
  body.innerHTML=`<div class="kpis" id="lkpi">${k.map(x=>`<div class="kpi"><span>${x[0]}</span><b>${x[1]}</b><small>${x[2]}</small></div>`).join('')}</div>
  <div class="seg" role="group" aria-label="લોન યાદી"><button data-f="active" aria-pressed="${lf=='active'}">ચાલુ (${A.length})</button><button data-f="paid" aria-pressed="${lf=='paid'}">પરત (${Pd.length})</button><button data-f="all" aria-pressed="${lf=='all'}">બધી (${LN.length})</button></div>
  <div class="ln">${L.map(card).join('')||`<div class="cmsg">${lf=='active'?'હાલ કોઈ લોન ચાલુ નથી.':'કોઈ લોન નથી.'}</div>`}</div>
- <p class="note">નિયમ: દરેક એકાઉન્ટ દીઠ ₹${LOAN_MAX.toLocaleString('en-IN')} સુધી લોન, બીજા સભ્ય ગેરંટર. ગેરંટર સભ્ય પોતે પણ લોન લઈ શકે. લોન ધરાવતા એકાઉન્ટથી ગેરંટી આપી શકાય નહીં, અને એક એકાઉન્ટ એક સમયે એક જ લોનનો ગેરંટર બને; બે એકાઉન્ટ હોય તો બે વખત. કુલ અત્યાર સુધી આપેલી લોન ${inr(lent)}.</p>`}
+ <p class="note">નિયમ: દરેક એકાઉન્ટ દીઠ ₹${LOAN_MAX.toLocaleString('en-IN')} સુધી લોન, બીજા સભ્ય ગેરંટર. ગેરંટર સભ્ય પોતે પણ લોન લઈ શકે, અને લોન ધરાવતો સભ્ય બીજાનો ગેરંટર બની શકે; પણ લોન ચાલુ હોય ત્યાં સુધી તે એકાઉન્ટ પર નવી લોન મળે નહીં. એક એકાઉન્ટ એક સમયે એક જ લોનનો ગેરંટર; બે એકાઉન્ટ હોય તો બે વખત. કુલ અત્યાર સુધી આપેલી લોન ${inr(lent)}.</p>`}
 $('lbody').onclick=e=>{const b=e.target.closest('.seg button');if(b){lf=b.dataset.f;ldraw()}};
 async function loansRefresh(){if(DEMO||!SHEET_ID)return;try{LN=await loansLoad();LSTATE='ok'}catch(e){if(LSTATE!='ok')LSTATE='err'}ldraw()}
 function loansStart(){if(DEMO){LN=ldemo();LSTATE='ok';ldraw()}else if(SHEET_ID)loansRefresh();else ldraw();setInterval(()=>{if(!document.hidden)loansRefresh()},120000)}
