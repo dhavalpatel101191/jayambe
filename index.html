@@ -198,14 +198,14 @@ async function load(){
  if(SHEET_ID){try{const [a,b]=await Promise.all([tab('Months'),tab('Members')]);
   if(a.length)return{months:a.map(x=>x.map(num)),members:b.map(x=>[num(x[0]),num(x[1]),num(x[2]),String(x[3]).trim(),num(x[4]),num(x[5]),num(x[6])]),live:true}}catch(e){}}
  return{...FALLBACK,live:false}}
-let P=[],MB=[],sel=0,YF=0;
+let P=[],MB=[],P0=[],MB0=[],sel=0,YF=0;
 const key=p=>p[0]*100+p[1],yy=y=>'’'+String(y).slice(2);
 const pname=p=>GM[p[1]-1]+' '+p[0];
 const fl=()=>P.map((p,i)=>i).filter(i=>!YF||P[i][0]==YF);
 const open0=()=>{const f=P[0];return f[7]-f[2]-f[3]-f[4]-f[5]+f[6]};
 const before=i=>i?P[i-1][7]:open0();
 function init(d){
- P=d.months.sort((a,b)=>key(a)-key(b));MB=d.members;sel=P.length-1;YF=P[sel][0];
+ P=d.months.sort((a,b)=>key(a)-key(b));MB=d.members;P0=P.slice();MB0=MB.slice();sel=P.length-1;YF=P[sel][0];
  if(!d.live){const st=$('st');st.style.display='block';st.textContent=SHEET_ID?'લાઇવ ડેટા મળ્યો નથી – છેલ્લે સેવ કરેલો ડેટા બતાવાય છે.':'આ નમૂનાનો (સેવ કરેલો) ડેટા છે.'}
  draw()}
 $('yrs').onclick=e=>{const b=e.target.closest('.yr');if(!b)return;YF=+b.dataset.y;if(YF&&P[sel][0]!=YF)sel=fl().pop();draw()};
@@ -215,7 +215,7 @@ function draw(){
  $('yrs').innerHTML=[0,...ys].map(y=>`<button class="yr" data-y="${y}" aria-pressed="${y==YF}">${y?y:'બધા વર્ષ'}</button>`).join('');
  $('chips').innerHTML=fl().map(i=>`<button class="chip" data-i="${i}" aria-pressed="${i==sel}">${GS[P[i][1]-1]}${YF?'':' '+yy(P[i][0])}</button>`).join('');
  const on=$('chips').querySelector('[aria-pressed=true]');if(on){const c=$('chips');c.scrollLeft=on.offsetLeft-(c.clientWidth-on.offsetWidth)/2}
- $('lbl').textContent=pname(p)+' સુધી મંડળની કુલ રકમ';$('fund').textContent=inr(p[7]);
+ $('lbl').textContent=pname(p)+' સુધી મંડળની કુલ રકમ'+(p.live?' · ચાલુ મહિનો (ફોર્મ મુજબ લાઇવ)':'');$('fund').textContent=inr(p[7]);
  $('delta').textContent=(p[7]>=prev?'+':'−')+inr(Math.abs(p[7]-prev))+' ગયા મહિના કરતાં';
  const pv=sel?P[sel-1]:null,ytd=P.filter(x=>x[0]==p[0]&&x[1]<=p[1]).reduce((a,x)=>a+x[4],0);
  const k=[['સભ્યો',p[8],pv&&pv[8]!=p[8]?'ગયા મહિને '+pv[8]:'કુલ સભ્યો'],['એકાઉન્ટ',p[9],pv&&pv[9]!=p[9]?'ગયા મહિને '+pv[9]:'કુલ એકાઉન્ટ'],
@@ -301,11 +301,21 @@ function cdraw(){
  <div class="seg" role="group" aria-label="યાદી"><button data-f="pending" aria-pressed="${cf=='pending'}">બાકી (${left.length})</button><button data-f="paid" aria-pressed="${cf=='paid'}">જમા થયેલા (${done.length})</button><button data-f="all" aria-pressed="${cf=='all'}">બધા (${rows.length})</button></div>
  <div id="plist">${L.map(r=>`<div class="pm"><div><span class="nm">${esc(r.n)}</span><span class="tag">${r.acc} એકાઉન્ટ · ₹${r.exp.toLocaleString('en-IN')}${r.pp?' · પેનલટી ભરી ✓':''}</span></div>${chip(r)}</div>`).join('')||`<div class="cmsg">${cf=='pending'?'બધા સભ્યોએ હપ્તો ભરી દીધો છે 🙏':'હજી કોઈ જમા નથી.'}</div>`}</div>
  ${odd?`<div class="cwarn">⚠ ${odd} એન્ટ્રીનું નામ સભ્ય યાદી સાથે મેળ ખાતું નથી – ફોર્મમાં નામ યાદીમાંથી જ પસંદ કરો.</div>`:''}
- <p class="note">નિયમ: દર મહિનાની ${DEADLINE} તારીખ સુધીમાં હપ્તો જમા કરવો; ત્યારબાદ ₹${PENALTY} પેનલટી. મહિનાના અંતે “Months” શીટમાં હપ્તા ${inr(got)}, લોન વ્યાજ ${inr(li)} (વ્યાજ કૉલમમાં ઉમેરવું) અને પેનલટી ${inr(pp)} લખવી. યાદી ફોર્મ ભરાતાં જ આપોઆપ અપડેટ થાય છે.</p>`}
+ <p class="note">નિયમ: દર મહિનાની ${DEADLINE} તારીખ સુધીમાં હપ્તો જમા કરવો; ત્યારબાદ ₹${PENALTY} પેનલટી. ફોર્મમાં ભરેલી રકમ કુલ બૅલેન્સમાં આપોઆપ ઉમેરાય છે. મહિનો પૂરો થાય ત્યારે “Months” શીટમાં (બેવડી ગણતરી ટાળવા) ફક્ત એક નવી હરોળ ઉમેરવી:  હપ્તા ${inr(got)}, લોન વ્યાજ ${inr(li)} (વ્યાજ કૉલમમાં ઉમેરવું) અને પેનલટી ${inr(pp)} લખવી. યાદી ફોર્મ ભરાતાં જ આપોઆપ અપડેટ થાય છે.</p>`}
 $('cmon').onchange=e=>{cm=+e.target.value;cdraw()};
 $('cbody').onclick=e=>{const b=e.target.closest('.seg button');if(b){cf=b.dataset.f;cdraw()}};
-async function depRefresh(){if(DEMO||!SHEET_ID)return;try{DEP=await depLoad();DEPSTATE='ok';DEPAT=new Date()}catch(e){if(DEPSTATE!='ok')DEPSTATE='err'}cdraw()}
-function depStart(){if(DEMO){DEP=demo();DEPSTATE='ok';DEPAT=NOW;cdraw()}else if(SHEET_ID)depRefresh();else cdraw();
+
+/* ===== લાઇવ બૅલેન્સ: Months શીટમાં ન આવેલા મહિનાની જમા રકમ ફોર્મ માંથી આપોઆપ ઉમેરાય ===== */
+function applyLive(){
+ const wasLast=sel==P.length-1;P=P0.slice();MB=MB0.slice();
+ const lastK=key(P0[P0.length-1]),ks=[...new Set(DEP.filter(d=>d.y*100+d.m>lastK).map(d=>d.y*100+d.m))].sort((a,b)=>a-b);
+ ks.forEach(k=>{const y=Math.floor(k/100),m=k%100,E=DEP.filter(d=>d.y==y&&d.m==m),s=t=>E.filter(d=>d.t==t).reduce((a,d)=>a+d.amt,0),
+  pv=P[P.length-1],pk=key(pv),prevM=MB.filter(x=>x[0]*100+x[1]==pk),mm=E.filter(d=>d.t=='m');
+  const reg=s('m'),nw=s('o'),it=s('i'),pn=s('p'),row=[y,m,reg,nw,it,pn,0,pv[7]+reg+nw+it+pn,pv[8],pv[9]];row.live=true;P.push(row);
+  prevM.forEach(x=>MB.push([y,m,x[2],x[3],x[4],x[5]+mm.filter(d=>d.n==nrm(x[3])).reduce((a,d)=>a+d.amt,0),0]))});
+ if(wasLast){sel=P.length-1;YF=P[sel][0]}draw()}
+async function depRefresh(){if(DEMO||!SHEET_ID)return;try{DEP=await depLoad();DEPSTATE='ok';DEPAT=new Date()}catch(e){if(DEPSTATE!='ok')DEPSTATE='err'}applyLive();cdraw()}
+function depStart(){if(DEMO){DEP=demo();DEPSTATE='ok';DEPAT=NOW;applyLive();cdraw()}else if(SHEET_ID)depRefresh();else cdraw();
  setInterval(()=>{if(!document.hidden)depRefresh()},120000)}
 document.querySelector('.nav').onclick=e=>{const a=e.target.closest('a');if(!a)return;document.querySelectorAll('.nav a').forEach(x=>{x.classList.toggle('alt',x!==a);x.toggleAttribute('aria-current',x===a)})};
 
