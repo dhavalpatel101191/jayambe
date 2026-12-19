@@ -345,7 +345,7 @@ function ldraw(){availDraw();
  const A=LN.filter(l=>l.st=='સક્રિય'),Pd=LN.filter(l=>l.st=='પરત'),out=A.reduce((s,l)=>s+l.out,0),mi=out*LOAN_RATE,lent=LN.reduce((s,l)=>s+l.amt,0);
  const borrowers=new Set(A.map(l=>l.b)).size,guar=new Set(A.map(l=>l.g)).size;
  $('linfo').textContent=`દર મહિને ${LOAN_RATE*100}% વ્યાજ (₹${(LOAN_MAX*LOAN_RATE).toLocaleString('en-IN')} પ્રતિ ₹${LOAN_MAX.toLocaleString('en-IN')}) · એક એકાઉન્ટ દીઠ વધુમાં વધુ ₹${LOAN_MAX.toLocaleString('en-IN')}`+(DEMO?' · ડેમો ડેટા':'');
- const k=[['ચાલુ લોન',A.length,borrowers+' સભ્યો પાસે'],['બાકી રકમ',inr(out),'મૂળ રકમ બાકી'],['દર મહિનાનું વ્યાજ',inr(mi),'બાકી રકમ પર 1%'],['ગેરંટર',guar+' સભ્યો','હાલ ગેરંટી આપેલ']];
+ const k=[['ચાલુ લોન',A.length,borrowers+' સભ્યો પાસે'],['બાકી રકમ',inr(out),'મૂળ રકમ બાકી'],['ગેરંટર',guar+' સભ્યો','હાલ ગેરંટી આપેલ']];
  const L=lf=='active'?A:lf=='paid'?Pd:LN;
  const card=l=>{const act=l.st=='સક્રિય',int=l.out*LOAN_RATE;return`<div class="lc"><div class="row"><span class="nm">${esc(l.b)}</span><span class="amt">${inr(act?l.out:l.amt)}</span></div>
  <div class="who"><i>ગેરંટર</i><b>${esc(l.g)}</b><i>લોન આપી</i><span>${dtx(l.date)} ${l.date?l.date.getFullYear():''} · ₹${l.amt.toLocaleString('en-IN')}</span>${l.rep&&act?`<i>પરત</i><span>₹${l.rep.toLocaleString('en-IN')} ભરાયા</span>`:''}${!act&&l.closed?`<i>પરત ભરી</i><span>${dtx(l.closed)} ${l.closed.getFullYear()}</span>`:''}</div>
